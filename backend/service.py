@@ -305,6 +305,7 @@ class ToolOptimizerService:
             try:
                 response = await asyncio.wait_for(
                     ask_model(
+                        purpose="metadata",
                         messages=messages,
                         override=ModelOverrideParams(
                             temperature=rule.optimizer.temperature,
@@ -363,10 +364,11 @@ class ToolOptimizerService:
                         },
                     ]
                 logger.warning(
-                    "Tool optimizer attempt %s/%s failed for rule %s: %s",
+                    "Tool optimizer attempt %s/%s failed for rule %s: %s: %s",
                     attempt,
                     rule.execution.max_retries,
                     rule.id,
+                    type(exc).__name__,
                     exc,
                 )
                 if attempt < rule.execution.max_retries:
@@ -409,7 +411,7 @@ class ToolOptimizerService:
             try:
                 current = await self.apply_rule(current, rule, deadline=deadline)
             except Exception as exc:
-                logger.warning("Tool optimizer rule %s failed: %s", rule.id, exc)
+                logger.warning("Tool optimizer rule %s failed: %s: %s", rule.id, type(exc).__name__, exc)
                 if rule.execution.failure_policy == "fail_call":
                     raise
         return current
